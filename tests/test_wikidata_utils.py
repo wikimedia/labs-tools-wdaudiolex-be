@@ -10,7 +10,21 @@ class TestWikidataUtils(unittest.TestCase):
         mock_request.return_value = {
             "search": [{"id": "L123"}, {"id": "L456"}]
         }
-        self.assertEqual(search_lexeme_ids("ulo", "ig"), ["L123", "L456"])
+        self.assertEqual(
+            search_lexeme_ids("ulo", "ig"),
+            {"ids": ["L123", "L456"], "continue": None},
+        )
+
+    @patch("service.resources.wikidata.utils.make_api_request")
+    def test_search_lexeme_ids_with_continue(self, mock_request):
+        mock_request.return_value = {
+            "search": [{"id": "L789"}],
+            "search-continue": 20,
+        }
+        result = search_lexeme_ids("ulo", "ig", continue_token="10")
+        self.assertEqual(result, {"ids": ["L789"], "continue": "20"})
+        called_params = mock_request.call_args[0][1]
+        self.assertEqual(called_params["continue"], "10")
 
     @patch("service.resources.wikidata.utils.make_api_request")
     def test_search_error(self, mock_request):

@@ -18,23 +18,28 @@ def _failed(payload):
     return bool(payload.get("error")) and bool(payload.get("status_code"))
 
 
-def search_lexeme_ids(word, lang_code, limit=SEARCH_LIMIT):
-    payload = make_api_request(
-        base_url,
-        {
-            "action": "wbsearchentities",
-            "format": "json",
-            "language": lang_code,
-            "uselang": lang_code,
-            "type": "lexeme",
-            "search": word,
-            "limit": limit,
-        },
-    )
+def search_lexeme_ids(word, lang_code, limit=SEARCH_LIMIT, continue_token=None):
+    params = {
+        "action": "wbsearchentities",
+        "format": "json",
+        "language": lang_code,
+        "uselang": lang_code,
+        "type": "lexeme",
+        "search": word,
+        "limit": limit,
+    }
+    if continue_token is not None and str(continue_token).strip() != "":
+        params["continue"] = str(continue_token).strip()
+    payload = make_api_request(base_url, params)
     if _failed(payload):
         return payload
     results = payload.get("search") or []
-    return [item["id"] for item in results if item.get("id")]
+    ids = [item["id"] for item in results if item.get("id")]
+    next_continue = payload.get("search-continue")
+    return {
+        "ids": ids,
+        "continue": str(next_continue) if next_continue is not None else None,
+    }
 
 
 def get_lexemes(lexeme_ids):

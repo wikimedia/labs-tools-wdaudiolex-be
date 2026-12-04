@@ -21,22 +21,35 @@ def match_one_file(file_item, language):
         word = parse_ll_filename(title).get("word")
     url = (file_item or {}).get("url")
 
+    continue_token = (file_item or {}).get("continue")
+
     result = {
         "title": title or None,
         "word": word,
         "url": url,
         "candidates": [],
+        "continue": None,
     }
     if not word:
         return result
 
     lang_code = wikidata_lang_code(language)
-    found = search_lexeme_ids(word, lang_code)
-    if isinstance(found, dict) and found.get("error"):
-        result["error"] = found["error"]
-        return result
+    found = (
+        search_lexeme_ids(word, lang_code, continue_token=continue_token)
+        if continue_token is not None and str(continue_token).strip() != ""
+        else search_lexeme_ids(word, lang_code)
+    )
+    if isinstance(found, dict):
+        if found.get("error"):
+            result["error"] = found["error"]
+            return result
+        lexeme_ids = found.get("ids") or []
+        next_continue = found.get("continue")
+    else:
+        lexeme_ids = found
+        next_continue = None
 
-    lexemes = get_lexemes(found)
+    lexemes = get_lexemes(lexeme_ids)
     if isinstance(lexemes, dict) and lexemes.get("error"):
         result["error"] = lexemes["error"]
         return result
@@ -52,6 +65,7 @@ def match_one_file(file_item, language):
             )
         )
     result["candidates"] = sort_candidates(candidates)
+    result["continue"] = next_continue
     return result
 
 

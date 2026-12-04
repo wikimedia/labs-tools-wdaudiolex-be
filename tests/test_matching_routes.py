@@ -111,6 +111,25 @@ class TestMatchLexemesRoute(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 400)
 
+    @patch("service.resources.matching.matching.get_lexemes")
+    @patch("service.resources.matching.matching.search_lexeme_ids")
+    @patch("service.resources.matching.matching.resolve_language")
+    def test_match_passes_and_returns_continue(
+        self, mock_resolve, mock_search, mock_get
+    ):
+        mock_resolve.return_value = self.igbo
+        mock_search.return_value = {"ids": ["L123"], "continue": "20"}
+        mock_get.return_value = [self.lexeme]
+
+        response = self.client.post("/api/match-lexemes", json={
+            "lang": "ibo",
+            "files": [{"word": "ulo", "continue": "10"}],
+        })
+        self.assertEqual(response.status_code, 200)
+        payload = response.get_json()
+        self.assertEqual(payload["results"][0]["continue"], "20")
+        mock_search.assert_called_once_with("ulo", "ig", continue_token="10")
+
 
 if __name__ == "__main__":
     unittest.main()
