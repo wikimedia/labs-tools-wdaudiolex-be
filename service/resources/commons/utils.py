@@ -53,7 +53,7 @@ def list_lingua_libre_files(iso3, continue_token=None, limit=50, category=None):
         "gcmtype": "file",
         "gcmlimit": limit,
         "prop": "imageinfo",
-        "iiprop": "url",
+        "iiprop": "url|user",
         "format": "json",
     }
     if continue_token:
@@ -75,6 +75,7 @@ def list_lingua_libre_files(iso3, continue_token=None, limit=50, category=None):
         parsed = parse_ll_filename(page.get("title", ""))
         imageinfo = page.get("imageinfo") or [{}]
         url = imageinfo[0].get("url")
+        uploader = imageinfo[0].get("user")
         transcription = transcriptions.get(str(page.get("pageid")))
         word = parsed["word"] or transcription
         files.append({
@@ -83,6 +84,7 @@ def list_lingua_libre_files(iso3, continue_token=None, limit=50, category=None):
             "iso3": parsed["iso3"] or iso3,
             "lang_qid": parsed["lang_qid"],
             "speaker": parsed["speaker"],
+            "uploader": uploader,
             "word": word,
             "transcription": transcription,
         })

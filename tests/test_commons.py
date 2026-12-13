@@ -15,18 +15,20 @@ class TestCommonsUtils(unittest.TestCase):
                     "12": {
                         "pageid": 12,
                         "title": "File:LL-Q33578 (ibo)-Ada-ulo.wav",
-                        "imageinfo": [{"url": "https://example.org/ulo.wav"}],
+                        "imageinfo": [{"url": "https://example.org/ulo.wav", "user": "AdaUploader"}],
                     }
                 }
             },
             "continue": {"gcmcontinue": "next-token"},
         }
         result = list_lingua_libre_files("ibo", limit=20)
+        self.assertEqual(mock_request.call_args[0][1]["iiprop"], "url|user")
         self.assertEqual(result["continue"], "next-token")
         self.assertEqual(len(result["files"]), 1)
         item = result["files"][0]
         self.assertEqual(item["word"], "ulo")
         self.assertEqual(item["speaker"], "Ada")
+        self.assertEqual(item["uploader"], "AdaUploader")
         self.assertEqual(item["iso3"], "ibo")
         self.assertEqual(item["lang_qid"], "Q33578")
         self.assertEqual(item["transcription"], "ulo")
@@ -63,6 +65,7 @@ class TestCommonsUtils(unittest.TestCase):
         result = list_lingua_libre_files("ibo")
         self.assertEqual(result["files"][0]["word"], "ulo")
         self.assertEqual(result["files"][0]["transcription"], "ulo")
+        self.assertIsNone(result["files"][0]["uploader"])
 
     @patch("service.resources.commons.utils.make_api_request")
     def test_file_url(self, mock_request):
