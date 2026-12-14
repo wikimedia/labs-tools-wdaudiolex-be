@@ -44,6 +44,8 @@ liveness check.
 
 ## Tests
 
+Run the backend tests from the backend repository root (`wdaudiolex-be/`):
+
 ```bash
 pytest
 ```
