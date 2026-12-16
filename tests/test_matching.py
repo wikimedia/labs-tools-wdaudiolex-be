@@ -19,6 +19,9 @@ class TestMatchingScores(unittest.TestCase):
     def test_unrelated(self):
         self.assertIsNone(score_text("ulo", "computer"))
 
+    def test_igbo_undotted_query_matches_dotted_form(self):
+        self.assertIsNotNone(score_text("ulo", "ụlọ"))
+
     def test_best_confidence_prefers_exact(self):
         self.assertEqual(best_confidence("ulo", ["ula", "ulo"]), "exact")
 
@@ -58,6 +61,26 @@ class TestCandidatesFromLexeme(unittest.TestCase):
             candidates_from_lexeme(self.lexeme, "ulo", "Q1860", "ig"),
             [],
         )
+
+    def test_igbo_undotted_query_returns_dotted_form(self):
+        lexeme = {
+            "id": "L456",
+            "language": "Q33578",
+            "lemmas": {"ig": {"value": "ụlọ"}},
+            "forms": [{
+                "id": "L456-F1",
+                "representations": {"ig": {"value": "ụlọ"}},
+                "grammaticalFeatures": [],
+                "claims": {},
+            }],
+        }
+
+        candidates = candidates_from_lexeme(
+            lexeme, "ulo", "Q33578", "ig"
+        )
+
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]["form_id"], "L456-F1")
 
     def test_exact_forms_and_audio_flag(self):
         candidates = candidates_from_lexeme(
