@@ -42,11 +42,14 @@ def fetch_transcriptions(page_ids):
     return transcriptions
 
 
-def list_lingua_libre_files(iso3, continue_token=None, limit=50):
+def list_lingua_libre_files(iso3, continue_token=None, limit=50, category=None):
+    default_title = f"Category:Lingua Libre pronunciation-{iso3}"
+    gcmtitle = category.strip() if isinstance(category, str) and category.strip() else default_title
+
     params = {
         "action": "query",
         "generator": "categorymembers",
-        "gcmtitle": f"Category:Lingua Libre pronunciation-{iso3}",
+        "gcmtitle": gcmtitle,
         "gcmtype": "file",
         "gcmlimit": limit,
         "prop": "imageinfo",
