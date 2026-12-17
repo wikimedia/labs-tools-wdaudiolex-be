@@ -11,6 +11,7 @@ files_args.add_argument("continue", type=str, location="args", dest="continue_to
 files_args.add_argument("limit", type=int, location="args", default=50)
 files_args.add_argument("speaker", type=str, location="args")
 files_args.add_argument("ui_lang", type=str, location="args")
+files_args.add_argument("category", type=str, location="args")
 
 
 class CommonsFilesGet(Resource):
@@ -30,6 +31,7 @@ class CommonsFilesGet(Resource):
             language["iso3"],
             continue_token=args["continue_token"],
             limit=limit,
+            category=args["category"]
         )
         if result.get("error") and result.get("status_code"):
             abort(result["status_code"], result["error"])
