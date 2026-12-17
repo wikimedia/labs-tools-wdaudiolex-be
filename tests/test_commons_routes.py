@@ -51,6 +51,41 @@ class TestCommonsRoutes(unittest.TestCase):
         self.assertEqual(len(response.get_json()["files"]), 1)
         self.assertEqual(response.get_json()["files"][0]["word"], "ulo")
 
+    @patch("service.resources.commons.commons.resolve_language")
+    def test_reject_non_category_title(self, mock_resolve):
+        mock_resolve.return_value = self.igbo
+
+        response = self.client.get(
+            "/api/commons/files?lang=ibo&category=File%3AExample.ogg"
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn(
+            "category must be a Category title",
+            response.get_data(as_text=True),
+        )
+
+    @patch("service.resources.commons.commons.list_lingua_libre_files")
+    @patch("service.resources.commons.commons.resolve_language")
+    def test_accept_category_title(self, mock_resolve, mock_list):
+        mock_resolve.return_value = self.igbo
+        mock_list.return_value = {
+            "files": [],
+            "continue": None,
+        }
+
+        response = self.client.get(
+            "/api/commons/files?lang=ibo&category=Category%3AIgbo"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        mock_list.assert_called_once()
+        self.assertEqual(
+            mock_list.call_args.kwargs["category"],
+            "Category:Igbo",
+        )
+    
+    @patch("service.resources.commons.commons.list_lingua_libre_files")
     def test_missing_lang(self):
         response = self.client.get("/api/commons/files")
         self.assertEqual(response.status_code, 400)

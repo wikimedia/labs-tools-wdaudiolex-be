@@ -26,12 +26,15 @@ class CommonsFilesGet(Resource):
             language = resolve_language(args["lang"], ui_lang)
         except LanguageNotResolved as error:
             abort(400, str(error))
+        category = args["category"].strip() if args["category"] else None
+        if category and not category.startswith("Category:"):
+            abort(400, "category must be a Category title")
 
         result = list_lingua_libre_files(
             language["iso3"],
             continue_token=args["continue_token"],
             limit=limit,
-            category=args["category"]
+            category=category
         )
         if result.get("error") and result.get("status_code"):
             abort(result["status_code"], result["error"])
@@ -43,13 +46,7 @@ class CommonsFilesGet(Resource):
                 item for item in files
                 if item.get("speaker") and speaker in item["speaker"].lower()
             ]
-
-        category = (
-            args["category"].strip()
-            if isinstance(args["category"], str) and args["category"].strip()
-            else f"Category:Lingua Libre pronunciation-{language['iso3']}"
-        )
-
+        category = category or f"Category:Lingua Libre pronunciation-{language['iso3']}"
         return {
             "language": language,
             "files": files,
