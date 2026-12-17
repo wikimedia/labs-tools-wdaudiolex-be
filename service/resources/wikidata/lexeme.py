@@ -2,7 +2,7 @@ from flask import abort, g, request
 from flask_restful import Resource
 
 from service.resources.auth.utils import get_auth_object
-from service.resources.wikidata.utils import add_pronunciation_audio
+from service.resources.wikidata.utils import FORM_ID_RE, add_pronunciation_audio
 from service.require_token import token_required
 
 
@@ -17,9 +17,10 @@ class LexemeAudioAdd(Resource):
         if not formid or not filename or not lang_wdqid:
             abort(400, "formid, filename, and lang_wdqid are required")
 
+        if not isinstance(formid, str) or not FORM_ID_RE.match(formid):
+            abort(400, "formid must be a Wikidata form ID")
+
         auth_object = get_auth_object(getattr(g, "jwt_payload", None) or {})
-        if not auth_object:
-            abort(401, "OAuth access token is missing from the session")
 
         result = add_pronunciation_audio(
             current_user.username,
