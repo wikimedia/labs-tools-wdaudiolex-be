@@ -21,7 +21,8 @@ class LexemeAudioAdd(Resource):
             abort(400, "formid must be a Wikidata form ID")
 
         auth_object = get_auth_object(getattr(g, "jwt_payload", None) or {})
-
+        if not auth_object:
+            abort(401, "OAuth access token is missing from the session")
         result = add_pronunciation_audio(
             current_user.username,
             auth_object,
