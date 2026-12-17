@@ -72,3 +72,12 @@ tests/
 Phase 3 is live: languages, Commons files, matching, OAuth, and
 `POST /lexeme/audio/add`. Quality guards and engagement APIs land in later
 phases listed in [docs/TASKS.md](docs/TASKS.md).
+
+## Matching workflows
+
+WDAudioLex supports two ways to connect a pronunciation recording to a Wikidata lexeme form:
+
+1. **Audio-first:** Select an audio recording from Wikimedia Commons, then find and select the Wikidata lexeme form that matches the recording.
+2. **Word-first:** Search for a word, select the appropriate Wikidata lexeme form from the results, then choose the pronunciation recording to associate with it.
+
+Both workflows save the association through `POST /lexeme/audio/add`. The request identifies the selected lexeme form using its form ID.
