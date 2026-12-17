@@ -44,10 +44,17 @@ class CommonsFilesGet(Resource):
                 if item.get("speaker") and speaker in item["speaker"].lower()
             ]
 
+        category = (
+            args["category"].strip()
+            if isinstance(args["category"], str) and args["category"].strip()
+            else f"Category:Lingua Libre pronunciation-{language['iso3']}"
+        )
+
         return {
             "language": language,
             "files": files,
             "continue": result.get("continue"),
+            "category": category
         }, 200
 
 
