@@ -232,7 +232,7 @@
     "/match-lexemes": {
       "post": {
         "tags": ["matching"],
-        "summary": "Match files to lexeme forms in one language (Phase 2)",
+        "summary": "Given audio files, return lexeme forms matching the spoken words; multiple forms may be returned, and the client chooses one.",
         "requestBody": {
           "required": true,
           "content": {
