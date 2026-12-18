@@ -73,7 +73,7 @@ Paste that line into `.env`. Also set:
 
 - `IS_DEV=false`. If this is missing, the process stays in development mode and falls back to SQLite on NFS.
 - `APP_SECRET` to a long random string (`python3 -c 'import secrets; print(secrets.token_hex(32))'`).
-- `DOMAIN=wdaudiolex-api.toolforge.org` so Swagger's server URL is the public host.
+- `DOMAIN=wdaudiolex-api.toolforge.org` (matching `toolforge/env.example`) so Swagger's server URL is the public host.
 - `CONSUMER_KEY` and `CONSUMER_SECRET` from a **Wikidata** OAuth consumer. The callback registered on that consumer is `https://wdaudiolex-api.toolforge.org/api/oauth-callback`. `GET /api/oauth-callback` redirects the browser to `PROD_FE_URL/oauth-callback` and keeps the query string. The frontend then POSTs the stored request token to `/api/oauth-callback`.
 - `TOOL_CONTACT` to a page or address that identifies the operator. Wikimedia expects that in the User-Agent.
 
@@ -83,7 +83,7 @@ Paste that line into `.env`. Also set:
 
 ```bash
 become wdaudiolex-be
-export DATABASE=s57653__wdaudiolex
+export DATABASE=<credential_user>__wdaudiolex
 bash ~/www/python/src/toolforge/deploy.sh
 ```
 
@@ -91,10 +91,10 @@ The script asks before each step:
 
 1. Copy `service.template` to `~/service.template`. Toolforge will not stop or start without that file.
 2. Stop the webservice when one is already running.
-3. Dump ToolsDB with a one-off `mariadb` job into `~/wdaudiolex-db-backups/<utc-date>.sql`. The bastion has no `mysqldump`.
+3. Dump ToolsDB with a one-off `mariadb` job (`toolforge jobs run db-dump --image mariadb --wait ...`) against `tools-readonly.db.svc.wikimedia.cloud` into `~/wdaudiolex-db-backups/<utc-date>.sql`. The bastion has no `mysqldump`.
 4. Tag the current checkout with that date and `git pull --ff-only`.
-5. Run `toolforge/bootstrap-venv.sh` inside the `python3.13` image. It rebuilds `~/www/python/venv` and installs `requirements.txt`.
-6. Run `toolforge/create-db.sh` in that same image. `create_all()` only adds missing tables.
+5. Run `toolforge webservice python3.13 shell -- bash ~/www/python/src/toolforge/bootstrap-venv.sh`. It rebuilds `~/www/python/venv` and installs `requirements.txt`.
+6. Run `toolforge webservice python3.13 shell -- bash ~/www/python/src/toolforge/create-db.sh`. `create_all()` only adds missing tables.
 7. Copy `service.template` again, then start the webservice.
 
 Check:
