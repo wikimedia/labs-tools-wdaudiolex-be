@@ -42,6 +42,11 @@ Or set `PORT=5001` in `.env`. Then open `http://localhost:5001/api`.
 The API prefix is `/api`. `GET /` redirects there. `GET /api/health` is the
 liveness check.
 
+By default, `GET /commons/files` retrieves audio files from the Lingua Libre
+pronunciation category for the requested language. You can specify a different
+Wikimedia Commons category using the `category` parameter. See the
+[Commons Category Filtering Contract](docs/COMMONS_CATEGORIES.md) for details.
+
 ## Tests
 
 Run the backend tests from the backend repository root (`wdaudiolex-be/`):
