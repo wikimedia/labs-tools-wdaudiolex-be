@@ -97,6 +97,28 @@ class TestCandidatesFromLexeme(unittest.TestCase):
         self.assertEqual(candidates[0]["lemma_language"], "ig")
         self.assertEqual(candidates[0]["language_qid"], "Q33578")
 
+    def test_form_spelling_matches_when_different_from_lemma(self):
+        lexeme = {
+            "id": "L10",
+            "language": "Q33578",
+            "lemmas": {"ig": {"value": "run"}},
+            "forms": [{
+                "id": "L10-F1",
+                "representations": {"ig": {"value": "runs"}},
+                "grammaticalFeatures": [],
+                "claims": {},
+            }],
+        }
+
+        candidates = candidates_from_lexeme(
+            lexeme, "runs", "Q33578", "ig"
+        )
+
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0]["form_id"], "L10-F1")
+        self.assertEqual(candidates[0]["matched_on"], "form")
+        self.assertEqual(candidates[0]["confidence"], "exact")
+
     def test_lemma_fallback(self):
         lexeme = {
             "id": "L9",
