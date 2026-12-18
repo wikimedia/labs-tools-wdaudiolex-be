@@ -114,6 +114,37 @@ class TestCandidatesFromLexeme(unittest.TestCase):
         self.assertEqual(candidates[0]["matched_on"], "lemma")
         self.assertEqual(candidates[0]["confidence"], "exact")
 
+    def test_form_match_ranks_ahead_of_lemma_match(self):
+        lexeme = {
+            "id": "L10",
+            "language": "Q33578",
+            "lemmas": {"ig": {"value": "ulo"}},
+            "forms": [
+                {
+                    "id": "L10-F1",
+                    "representations": {"ig": {"value": "ụlọaha"}},
+                    "grammaticalFeatures": [],
+                    "claims": {},
+                },
+                {
+                    "id": "L10-F2",
+                    "representations": {"ig": {"value": "ulo"}},
+                    "grammaticalFeatures": [],
+                    "claims": {},
+                },
+            ],
+        }
+
+        candidates = candidates_from_lexeme(
+            lexeme, "ulo", "Q33578", "ig"
+        )
+
+        self.assertEqual(len(candidates), 2)
+        self.assertEqual(candidates[0]["form_id"], "L10-F2")
+        self.assertEqual(candidates[0]["matched_on"], "form")
+        self.assertEqual(candidates[1]["form_id"], "L10-F1")
+        self.assertEqual(candidates[1]["matched_on"], "lemma")
+
     def test_form_has_audio(self):
         self.assertFalse(form_has_audio({"claims": {}}))
         self.assertTrue(form_has_audio({"claims": {"P443": [{}]}}))

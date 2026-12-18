@@ -102,8 +102,14 @@ def lemma_values(lexeme):
 def sort_candidates(candidates):
     def key(item):
         confidence_rank = 0 if item.get("confidence") == "exact" else 1
+        match_rank = 0 if item.get("matched_on") == "form" else 1
         audio_rank = 1 if item.get("already_has_audio") else 0
-        return (confidence_rank, audio_rank, item.get("form_id") or "")
+        return (
+            confidence_rank,
+            match_rank,
+            audio_rank,
+            item.get("form_id") or "",
+        )
 
     return sorted(candidates, key=key)
 
