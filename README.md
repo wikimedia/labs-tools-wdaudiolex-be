@@ -47,6 +47,14 @@ pronunciation category for the requested language. You can specify a different
 Wikimedia Commons category using the `category` parameter. See the
 [Commons Category Filtering Contract](docs/COMMONS_CATEGORIES.md) for details.
 
+`GET /commons/files` accepts the following query parameters:
+
+- `lang` (required): Specifies the language whose audio files should be retrieved.
+- `limit` (optional): Sets the maximum number of files to return; defaults to 50 and must be between 1 and 100.
+- `continue` (optional): Supplies the continuation token returned by a previous response to retrieve the next page of results.
+- `speaker` (optional): Filters the results to files whose speaker name contains the supplied text, without regard to letter case.
+- `category` (optional): Specifies a Wikimedia Commons category title beginning with `Category:`; when omitted, the language's default Lingua Libre pronunciation category is used, as explained in [the Commons Category Filtering Contract](docs/COMMONS_CATEGORIES.md).
+
 ## Tests
 
 Run the backend tests from the backend repository root (`wdaudiolex-be/`):
