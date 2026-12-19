@@ -126,7 +126,7 @@ class TestCandidatesFromLexeme(unittest.TestCase):
             "lemmas": {"ig": {"value": "ulo"}},
             "forms": [{
                 "id": "L9-F1",
-                "representations": {"ig": {"value": "ụlọaha"}},
+                "representations": {"ig": {"value": "aha"}},
                 "grammaticalFeatures": [],
                 "claims": {},
             }],
@@ -144,7 +144,7 @@ class TestCandidatesFromLexeme(unittest.TestCase):
             "forms": [
                 {
                     "id": "L10-F1",
-                    "representations": {"ig": {"value": "ụlọaha"}},
+                    "representations": {"ig": {"value": "aha"}},
                     "grammaticalFeatures": [],
                     "claims": {},
                 },

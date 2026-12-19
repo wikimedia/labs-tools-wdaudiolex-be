@@ -85,7 +85,6 @@ class TestCommonsRoutes(unittest.TestCase):
             "Category:Igbo",
         )
     
-    @patch("service.resources.commons.commons.list_lingua_libre_files")
     def test_missing_lang(self):
         response = self.client.get("/api/commons/files")
         self.assertEqual(response.status_code, 400)

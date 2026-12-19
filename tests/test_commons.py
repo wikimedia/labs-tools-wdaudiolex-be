@@ -81,6 +81,30 @@ class TestCommonsUtils(unittest.TestCase):
         args = mock_request.call_args[0][1]
         self.assertTrue(args["titles"].startswith("File:"))
 
+    @patch("service.resources.utils.requests.get")
+    def test_list_files_does_not_send_oauth_credentials(self, mock_get):
+        mock_response = mock_get.return_value
+        mock_response.json.return_value = {
+            "query": {"pages": {}}
+        }
+
+        list_lingua_libre_files("ibo")
+
+        mock_get.assert_called_once()
+        kwargs = mock_get.call_args.kwargs
+
+        self.assertNotIn("auth", kwargs)
+        headers = {
+            key.lower(): value
+            for key, value in kwargs.get("headers", {}).items()
+        }
+        self.assertNotIn("authorization", headers)
+
+        params = kwargs.get("params", {})
+        self.assertFalse(
+            any(key.lower().startswith("oauth_") for key in params)
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
