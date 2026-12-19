@@ -28,7 +28,7 @@ class TestLexemeAudioAdd(DbTestCase, unittest.TestCase):
         mock_post.side_effect = [
             _json_response({
                 "success": 1,
-                "claim": {"id": "L123$uuid"},
+                "claim": {"id": "L1883$uuid"},
                 "pageinfo": {"lastrevid": 10},
             }),
             _json_response({"success": 1, "pageinfo": {"lastrevid": 11}}),
@@ -40,7 +40,7 @@ class TestLexemeAudioAdd(DbTestCase, unittest.TestCase):
             "/api/lexeme/audio/add",
             headers={"Authorization": f"Bearer {token}"},
             json={
-                "formid": "L123-F1",
+                "formid": "L1883-F2",
                 "filename": "File:LL-Q33578 (ibo)-Ada-ulo.wav",
                 "lang_wdqid": "Q33578",
                 "variety_qid": "Q123",
@@ -48,8 +48,8 @@ class TestLexemeAudioAdd(DbTestCase, unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         payload = response.get_json()
-        self.assertEqual(payload["lexeme_id"], "L123")
-        self.assertEqual(payload["form_id"], "L123-F1")
+        self.assertEqual(payload["lexeme_id"], "L1883")
+        self.assertEqual(payload["form_id"], "L1883-F2")
         self.assertEqual(payload["filename"], "LL-Q33578 (ibo)-Ada-ulo.wav")
         self.assertTrue(payload["contribution_id"])
         stored = ContributionModel.query.first()
@@ -58,6 +58,13 @@ class TestLexemeAudioAdd(DbTestCase, unittest.TestCase):
         self.assertEqual(stored.edit_type, "pronunciation_audio")
         self.assertEqual(stored.variety_qid, "Q123")
         self.assertEqual(mock_post.call_count, 3)
+        claim_request = mock_post.call_args_list[0]
+        self.assertEqual(
+            claim_request.kwargs["data"]["action"], "wbcreateclaim"
+        )
+        self.assertEqual(
+            claim_request.kwargs["data"]["entity"], "L1883-F2"
+        )
 
     @patch("service.resources.wikidata.utils.requests.post")
     @patch("service.resources.wikidata.utils.generate_csrf_token")
