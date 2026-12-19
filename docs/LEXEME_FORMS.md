@@ -28,6 +28,23 @@ For example, selecting **am** means saving the recording to `L1883-F2`, not simp
 
 Only the selected form should be updated. Other forms belonging to the same lexeme must remain unchanged.
 
+## When a form is also the lemma of another lexeme
+
+A form can have the same written representation as the lemma of a different lexeme. This does not make the form IDs interchangeable.
+
+For example, `L1883-F8` represents **being**, a form of the lexeme [L1883](https://www.wikidata.org/wiki/Lexeme:L1883).
+
+However, **being** is also represented by its own lexeme, [L20919](https://www.wikidata.org/wiki/Lexeme:L20919), which has its own forms:
+
+| Form ID | Representation |
+| --- | --- |
+| L20919-F1 | being |
+| L20919-F2 | beings |
+
+Although `L1883-F8` and `L20919-F1` share the representation **being**, they are different Wikidata entities with different identifiers and relationships.
+
+When working with pronunciation recordings or matching forms, always use the specific form ID returned by Wikidata. Do not substitute one form ID for another just because their representations are identical.
+
 ## References
 
 - [Wikidata Lexeme:L1883 – be](https://www.wikidata.org/wiki/Lexeme:L1883)
