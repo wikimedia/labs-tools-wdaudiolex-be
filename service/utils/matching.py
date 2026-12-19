@@ -1,4 +1,5 @@
 from difflib import SequenceMatcher
+from functools import lru_cache
 
 from service.utils.text import compare_key
 
@@ -114,6 +115,41 @@ def sort_candidates(candidates):
     return sorted(candidates, key=key)
 
 
+@lru_cache(maxsize=512)
+def _lexemes_for_spelling(spelling, lang_code):
+    """Look up possible lexemes for a spelling, caching each lookup."""
+    from service.resources.wikidata.utils import get_lexemes, search_lexeme_ids
+
+    result = search_lexeme_ids(spelling, lang_code, limit=50)
+    if not isinstance(result, dict) or result.get("error"):
+        return ()
+
+    lexemes = get_lexemes(result.get("ids") or [])
+    if not isinstance(lexemes, list):
+        return ()
+
+    return tuple(
+        (item.get("id"), item.get("language"),
+         tuple(compare_key(value) for value in lemma_values(item)))
+        for item in lexemes
+    )
+
+
+def find_own_lexeme_id(form, lexeme, language_qid, lang_code):
+    """Find another same-language lexeme whose lemma matches this form."""
+    spelling = form_representation(form, lang_code)
+    key = compare_key(spelling)
+    if not key or not lang_code or not language_qid:
+        return None
+
+    for other_id, other_language, other_lemmas in _lexemes_for_spelling(
+        spelling, lang_code
+    ):
+        if other_id and other_id != lexeme.get("id") and other_language == language_qid and key in other_lemmas:
+            return other_id
+    return None
+
+
 def candidates_from_lexeme(lexeme, word, language_qid, lang_code):
     """Build ranked form candidates for one lexeme in one language."""
     if language_qid and lexeme.get("language") != language_qid:
@@ -140,7 +176,7 @@ def candidates_from_lexeme(lexeme, word, language_qid, lang_code):
         else:
             continue
 
-        candidates.append({
+        candidate = {
             "lexeme_id": lexeme.get("id"),
             "form_id": form.get("id"),
             "form_ids": form_ids,
@@ -153,6 +189,12 @@ def candidates_from_lexeme(lexeme, word, language_qid, lang_code):
             "confidence": confidence,
             "already_has_audio": form_has_audio(form),
             "matched_on": matched_on,
-        })
+        }
+        other_id = find_own_lexeme_id(
+            form, lexeme, language_qid, lang_code
+        )
+        if other_id:
+            candidate["own_lexeme_id"] = other_id
+        candidates.append(candidate)
 
     return sort_candidates(candidates)
