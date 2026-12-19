@@ -1,4 +1,5 @@
 import re
+import unicodedata
 
 
 def sanitize_word(word):
@@ -17,5 +18,18 @@ def sanitize_word(word):
         "ọ": "o",
         "ụ": "u",
     }))
-
     return re.sub(r"[^\w\s]", "", normalized).strip()
+
+
+def compare_key(word):
+    """Build an accent-insensitive key without changing stored spelling."""
+    if word is None:
+        return ""
+
+    normalized = unicodedata.normalize("NFD", str(word).lower())
+    without_marks = "".join(
+        char for char in normalized
+        if not unicodedata.combining(char)
+    )
+
+    return sanitize_word(without_marks)

@@ -1,14 +1,14 @@
 from difflib import SequenceMatcher
 
-from service.utils.text import sanitize_word
+from service.utils.text import compare_key
 
 CLOSE_RATIO = 0.78
 
 
 def score_text(word, text):
     """Return exact, close, or None for one string against the search word."""
-    target = sanitize_word(word)
-    candidate = sanitize_word(text)
+    target = compare_key(word)
+    candidate = compare_key(text)
     if not target or not candidate:
         return None
     if target == candidate:
