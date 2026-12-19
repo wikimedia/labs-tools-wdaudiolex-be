@@ -151,8 +151,8 @@ def add_pronunciation_audio(
             timeout=30,
         )
         claim_payload = claim_response.json()
-    except Exception as error:
-        return {"error": f"Wikidata claim failed: {error}", "status_code": 503}
+    except Exception:
+        return {"error": "Wikidata claim failed", "status_code": 503}
 
     err = _wikidata_error(claim_payload)
     if err:

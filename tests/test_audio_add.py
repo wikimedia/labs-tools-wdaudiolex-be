@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import MagicMock, patch
-
+from app import app
 from service.models import ContributionModel
 from tests.helpers import DbTestCase, make_jwt, make_user
 
@@ -78,6 +78,34 @@ class TestLexemeAudioAdd(DbTestCase, unittest.TestCase):
             },
         )
         self.assertEqual(response.status_code, 503)
+        self.assertIsNone(ContributionModel.query.first())
+
+    @patch("service.resources.wikidata.utils.requests.post")
+    @patch("service.resources.wikidata.utils.generate_csrf_token")
+    def test_wikidata_exception_does_not_expose_oauth_secret(
+        self, mock_csrf, mock_post
+    ):
+        secret = "super-secret-oauth-token"
+        mock_csrf.return_value = ("csrf-token", object())
+        mock_post.side_effect = Exception(f"Request failed: {secret}")
+
+        user = make_user()
+        token = make_jwt(user)
+        response = self.client.post(
+            "/api/lexeme/audio/add",
+            headers={"Authorization": f"Bearer {token}"},
+            json={
+                "formid": "L123-F1",
+                "filename": "ulo.wav",
+                "lang_wdqid": "Q33578",
+            },
+        )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertNotIn(secret, response.get_data(as_text=True))
+        self.assertIn(
+            "Wikidata claim failed", response.get_data(as_text=True)
+        )
         self.assertIsNone(ContributionModel.query.first())
 
     def test_contributions_filter(self):
