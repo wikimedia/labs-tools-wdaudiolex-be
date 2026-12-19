@@ -121,8 +121,14 @@ def candidates_from_lexeme(lexeme, word, language_qid, lang_code):
 
     lemma = lemma_value(lexeme, lang_code)
     lemma_score = best_confidence(word, lemma_values(lexeme))
-    candidates = []
 
+    form_ids = [
+        form.get("id")
+        for form in lexeme.get("forms") or []
+        if form.get("id")
+    ]
+
+    candidates = []
     for form in lexeme.get("forms") or []:
         form_score = best_confidence(word, representation_values(form))
         if form_score:
@@ -137,6 +143,7 @@ def candidates_from_lexeme(lexeme, word, language_qid, lang_code):
         candidates.append({
             "lexeme_id": lexeme.get("id"),
             "form_id": form.get("id"),
+            "form_ids": form_ids,
             "lemma": lemma,
             "lemma_language": lemma_language(lexeme, lang_code),
             "description": lexeme_description(lexeme, lang_code),
