@@ -181,3 +181,16 @@ The JWT token contains:
 - Always use HTTPS in production
 - Store tokens securely on the client side
 - Never expose tokens in URLs or logs
+
+## Local OAuth Configuration
+
+To enable local OAuth login, the backend requires the following environment variables:
+
+- `CONSUMER_KEY`
+- `CONSUMER_SECRET`
+
+Obtain both values from the maintainer responsible for the WDAudioLex Wikidata OAuth consumer. Do not generate new credentials or reuse credentials from another environment without the maintainer's guidance.
+
+These values are loaded from the backend `.env` file. Keep them private and never include their actual values in documentation, source code, or commits.
+
+For local development, set `IS_DEV=true` and configure `DEV_FE_URL` to point to the running frontend.
