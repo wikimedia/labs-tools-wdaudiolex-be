@@ -10,6 +10,7 @@ from service.resources.utils import generate_csrf_token, get_user_agent, make_ap
 from service.utils.ll_filename import commons_media_name
 
 SEARCH_LIMIT = 10
+LEXEME_ID_RE = re.compile(r"^L\d+$", re.IGNORECASE)
 FORM_ID_RE = re.compile(r"^L\d+-F\d+$", re.IGNORECASE)
 QID_RE = re.compile(r"^Q\d+$", re.IGNORECASE)
 

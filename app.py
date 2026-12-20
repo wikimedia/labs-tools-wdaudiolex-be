@@ -14,6 +14,7 @@ from service.resources.matching.matching import MatchLexemesPost
 from service.resources.matching.lexeme_search import LexemeSearchPost
 from service.resources.users.users import UserGet, UserPatch
 from service.resources.wikidata.lexeme import LexemeAudioAdd
+from service.resources.wikidata.lexeme_detail import LexemeDetailGet
 from swagger.swaggerConfig import SwaggerConfig
 
 api.add_resource(SwaggerConfig, "/swagger-config")
@@ -28,6 +29,7 @@ api.add_resource(CommonsFileUrlGet, "/file/url/<path:titles>")
 api.add_resource(MatchLexemesPost, "/match-lexemes")
 api.add_resource(LexemeSearchPost, "/search-lexemes")
 api.add_resource(LexemeAudioAdd, "/lexeme/audio/add")
+api.add_resource(LexemeDetailGet, "/lexeme/<string:lexeme_id>")
 api.add_resource(ContributionsGet, "/contributions")
 api.add_resource(UserGet, "/users/<int:id>")
 api.add_resource(UserPatch, "/users/<int:id>")
