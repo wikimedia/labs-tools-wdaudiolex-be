@@ -104,6 +104,25 @@ class TestMatchLexemesRoute(unittest.TestCase):
         response = self.client.post("/api/match-lexemes", json={"lang": "ibo"})
         self.assertEqual(response.status_code, 400)
 
+    @patch("service.resources.matching.matching.get_lexemes")
+    @patch("service.resources.matching.matching.search_lexeme_ids")
+    @patch("service.resources.matching.matching.resolve_language")
+    def test_rejects_missing_or_empty_lang(
+        self, mock_resolve, mock_search, mock_get
+    ):
+        files = [{"word": "ulo"}]
+        for body in ({"files": files}, {"lang": "", "files": files}):
+            with self.subTest(body=body):
+                response = self.client.post("/api/match-lexemes", json=body)
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(
+                    response.get_json()["message"],
+                    "lang and files are required",
+                )
+        mock_resolve.assert_not_called()
+        mock_search.assert_not_called()
+        mock_get.assert_not_called()
+        
     def test_rejects_too_many_files(self):
         response = self.client.post("/api/match-lexemes", json={
             "lang": "ibo",
